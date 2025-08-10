@@ -1,0 +1,157 @@
+<div class="flex">
+    <!-- Sidebar avec largeur fixe -->
+    <app-sidebar class="w-64 fixed h-full"></app-sidebar>
+    
+    <!-- Contenu principal avec marge gauche égale à la largeur du sidebar -->
+    <div class="flex-1 ml-64 p-6">
+      <!-- Dashboard Header -->
+      <div class="mb-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h1 class="text-3xl font-bold text-neutral-900 mb-2">Tableau de Bord</h1>
+            <p class="text-neutral-600">Vue d'ensemble de la performance et des activités</p>
+          </div>
+          <div class="mt-4 lg:mt-0 flex space-x-3">
+            <button class="px-4 py-2 bg-white border border-neutral-300 rounded-xl text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors duration-200 shadow-sm">
+              Exporter
+            </button>
+            <button class="px-4 py-2 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl text-sm font-medium hover:from-primary-600 hover:to-primary-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+              Nouvelle Tâche
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div *ngFor="let card of statCards" 
+             class="relative overflow-hidden rounded-2xl bg-white p-6 shadow-card hover:shadow-soft transition-all duration-300 hover:-translate-y-1 border border-neutral-100">
+          
+          <!-- Background Pattern -->
+          <div [class]="'absolute top-0 right-0 w-20 h-20 rounded-full opacity-10 -mr-10 -mt-10 ' + card.color"></div>
+          
+          <!-- Icon -->
+          <div [class]="'inline-flex items-center justify-center w-12 h-12 rounded-xl mb-4 ' + card.color">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="card.icon"></path>
+            </svg>
+          </div>
+          
+          <!-- Content -->
+          <div class="relative z-10">
+            <p class="text-sm font-medium text-neutral-600 mb-1">{{ card.title }}</p>
+            <p class="text-3xl font-bold text-neutral-900 mb-1">{{ card.value }}</p>
+            <div class="flex items-center justify-between">
+              <p class="text-xs text-neutral-500">{{ card.subtitle }}</p>
+              <div class="flex items-center space-x-1">
+                <svg [class]="'w-4 h-4 ' + getTrendColor(card.trend)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="getTrendIcon(card.trend)"></path>
+                </svg>
+                <span [class]="'text-xs font-medium ' + getTrendColor(card.trend)">{{ card.trendValue }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Charts Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        
+        <!-- Performance Chart -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-card border border-neutral-100">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="text-lg font-semibold text-neutral-900">Performance Mensuelle</h3>
+              <p class="text-sm text-neutral-600">Évolution des performances sur 6 mois</p>
+            </div>
+            <div class="flex space-x-2">
+              <button class="px-3 py-1 text-xs bg-primary-100 text-primary-700 rounded-lg hover:bg-primary-200 transition-colors duration-200">6M</button>
+              <button class="px-3 py-1 text-xs bg-neutral-100 text-neutral-600 rounded-lg hover:bg-neutral-200 transition-colors duration-200">1A</button>
+            </div>
+          </div>
+          <div class="relative h-64">
+            <canvas id="performanceChart"></canvas>
+          </div>
+        </div>
+      
+        <!-- Task Status Chart -->
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-neutral-100">
+          <h3 class="text-lg font-semibold text-neutral-900 mb-2">Statut des Tâches</h3>
+          <p class="text-sm text-neutral-600 mb-6">Répartition actuelle</p>
+          <div class="relative h-64">
+            <canvas id="taskStatusChart"></canvas>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Team Productivity & Recent Activities -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Team Productivity -->
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-neutral-100">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="text-lg font-semibold text-neutral-900">Productivité par Équipe</h3>
+              <p class="text-sm text-neutral-600">Performance comparative des équipes</p>
+            </div>
+            <button class="text-primary-600 hover:text-primary-700 text-sm font-medium">Voir tout</button>
+          </div>
+          <div class="relative h-64">
+            <canvas id="teamProductivityChart"></canvas>
+          </div>
+        </div>
+      
+        <!-- Recent Activities -->
+        <div class="bg-white rounded-2xl p-6 shadow-card border border-neutral-100">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="text-lg font-semibold text-neutral-900">Activités Récentes</h3>
+              <p class="text-sm text-neutral-600">Dernières actions de l'équipe</p>
+            </div>
+            <button class="text-primary-600 hover:text-primary-700 text-sm font-medium">Voir tout</button>
+          </div>
+          
+          <div class="space-y-4">
+            <div *ngFor="let activity of recentActivities" 
+                 class="flex items-center space-x-4 p-3 rounded-xl hover:bg-neutral-50 transition-colors duration-200">
+              <img [src]="activity.avatar" 
+                   [alt]="activity.user"
+                   class="w-10 h-10 rounded-full border-2 border-neutral-200">
+              <div class="flex-1 min-w-0">
+                <p class="text-sm text-neutral-900">
+                  <span class="font-medium">{{ activity.user }}</span>
+                  <span class="text-neutral-600"> {{ activity.action }} </span>
+                  <span class="font-medium text-primary-600">{{ activity.task }}</span>
+                </p>
+                <p class="text-xs text-neutral-500">{{ activity.time }}</p>
+              </div>
+              <div class="flex-shrink-0">
+                <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Quick Actions -->
+      <div class="mt-8 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-2xl p-6 text-white">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+          <div class="mb-4 lg:mb-0">
+            <h3 class="text-xl font-semibold mb-2">Actions Rapides</h3>
+            <p class="text-primary-100">Accédez rapidement aux fonctionnalités principales</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button class="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl text-sm font-medium hover:bg-white/30 transition-all duration-200 border border-white/30">
+              Assigner Tâche
+            </button>
+            <button class="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl text-sm font-medium hover:bg-white/30 transition-all duration-200 border border-white/30">
+              Créer Équipe
+            </button>
+            <button class="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-xl text-sm font-medium hover:bg-white/30 transition-all duration-200 border border-white/30">
+              Programmer Réunion
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

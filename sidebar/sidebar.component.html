@@ -1,0 +1,91 @@
+<!-- Sidebar -->
+<div [class]="'fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-primary-800 to-primary-900 text-white shadow-2xl transition-all duration-300 ease-in-out transform' + (isCollapsed ? ' -translate-x-full lg:translate-x-0 lg:w-16' : ' translate-x-0')">
+  
+    <!-- Header -->
+    <div class="flex items-center justify-between p-4 border-b border-primary-700/50">
+      <div [class]="'flex items-center space-x-3 transition-opacity duration-300' + (isCollapsed ? ' lg:opacity-0 lg:hidden' : ' opacity-100')">
+        <div class="w-8 h-8 bg-gradient-to-br from-secondary-500 to-secondary-600 rounded-lg flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold">TaskFlow</h1>
+          <p class="text-xs text-primary-200">Gestion des Tâches</p>
+        </div>
+      </div>
+      
+      <!-- Toggle Button -->
+      <button 
+        (click)="toggleSidebar()"
+        class="p-2 rounded-lg hover:bg-primary-700/50 transition-colors duration-200 lg:hidden">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+  
+    <!-- Navigation Menu -->
+    <nav class="mt-6 px-3">
+      <div class="space-y-1">
+        <ng-container *ngFor="let item of menuItems">
+          <a 
+            [routerLink]="item.path" 
+            [class]="'group flex items-center px-3 py-3 text-sm font-medium rounded-xl transition-all duration-200 hover:bg-primary-700/50 hover:scale-105 hover:shadow-lg relative overflow-hidden' + (isActiveRoute(item.path) ? ' bg-gradient-to-r from-secondary-500 to-secondary-600 text-white shadow-lg scale-105' : ' text-primary-100')"
+            routerLinkActive="active">
+            
+            <!-- Background Effect -->
+            <div class="absolute inset-0 bg-gradient-to-r from-white/5 to-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            
+            <!-- Icon -->
+            <div class="relative z-10 flex-shrink-0">
+              <svg [class]="'w-5 h-5 transition-colors duration-200' + (isActiveRoute(item.path) ? ' text-white' : ' text-primary-300 group-hover:text-white')" 
+                   fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="item.icon"></path>
+              </svg>
+            </div>
+            
+            <!-- Label -->
+            <span [class]="'ml-3 transition-all duration-300 relative z-10' + (isCollapsed ? ' lg:opacity-0 lg:translate-x-3' : ' opacity-100 translate-x-0')">
+              {{ item.label }}
+            </span>
+            
+            <!-- Badge -->
+            <span *ngIf="item.badge && !isCollapsed" 
+                  class="ml-auto inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-secondary-500 rounded-full relative z-10 animate-pulse">
+              {{ item.badge }}
+            </span>
+            
+            <!-- Active Indicator -->
+            <div *ngIf="isActiveRoute(item.path)" 
+                 class="absolute right-0 top-1/2 transform -translate-y-1/2 w-1 h-8 bg-white rounded-l-full"></div>
+          </a>
+        </ng-container>
+      </div>
+    </nav>
+  
+    <!-- User Profile -->
+    <div [class]="'absolute bottom-0 left-0 right-0 p-4 border-t border-primary-700/50 bg-primary-900/50' + (isCollapsed ? ' lg:p-2' : '')">
+      <div [class]="'flex items-center space-x-3 p-2 rounded-xl hover:bg-primary-700/30 transition-colors duration-200 cursor-pointer' + (isCollapsed ? ' lg:justify-center lg:space-x-0' : '')">
+        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80" 
+             alt="Profile" 
+             class="w-8 h-8 rounded-full border-2 border-primary-500">
+        <div [class]="'flex-1 transition-opacity duration-300' + (isCollapsed ? ' lg:hidden' : '')">
+          <p class="text-sm font-medium text-white">Admin User</p>
+          <p class="text-xs text-primary-200">Administrateur</p>
+        </div>
+        <svg [class]="'w-4 h-4 text-primary-300 transition-opacity duration-300' + (isCollapsed ? ' lg:hidden' : '')" 
+             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Overlay for mobile -->
+  <div *ngIf="!isCollapsed" 
+       class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+       (click)="toggleSidebar()">
+  </div>
+  
+  <!-- Main Content Wrapper -->

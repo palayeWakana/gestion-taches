@@ -1,0 +1,354 @@
+<!-- Header -->
+<div class="flex">
+    <!-- Sidebar avec largeur fixe -->
+    <app-sidebar class="w-64 fixed h-full"></app-sidebar>
+    
+    <!-- Contenu principal avec marge gauche égale à la largeur du sidebar -->
+    <div class="flex-1 ml-64 p-6">
+        <div class="mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-neutral-900 mb-2">Calendrier & Réunions</h1>
+                    <p class="text-neutral-600">Planning des équipes et gestion des réunions</p>
+                </div>
+                <div class="mt-4 lg:mt-0 flex space-x-3">
+                    <button (click)="toggleViewMode()" 
+                            [class]="'px-4 py-2 border rounded-xl text-sm font-medium transition-colors duration-200 shadow-sm ' + (viewMode === 'calendar' ? 'bg-white border-neutral-300 text-neutral-700 hover:bg-neutral-50' : 'bg-primary-500 border-primary-500 text-white hover:bg-primary-600')">
+                        <span *ngIf="viewMode === 'calendar'">📅 Nouvelle Réunion</span>
+                        <span *ngIf="viewMode === 'form'">🗓️ Voir Calendrier</span>
+                    </button>
+                    <button (click)="exportCalendar()"
+                            class="px-4 py-2 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl text-sm font-medium hover:from-purple-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        📊 Exporter Planning
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-2xl p-6 shadow-card border border-neutral-100">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-primary-600 rounded-xl flex items-center justify-center mr-4">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-neutral-600">Réunions Semaine</p>
+                        <p class="text-2xl font-bold text-neutral-900">{{ getWeeklyMeetings() }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-6 shadow-card border border-neutral-100">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center mr-4">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-neutral-600">Taux Participation</p>
+                        <p class="text-2xl font-bold text-neutral-900">{{ getParticipationRate() }}%</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-6 shadow-card border border-neutral-100">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl flex items-center justify-center mr-4">
+                        ⏰
+                    </div>
+                    <div>
+                        <p class="text-sm text-neutral-600">Daily Meetings</p>
+                        <p class="text-2xl font-bold text-neutral-900">{{ getDailyMeetings() }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-6 shadow-card border border-neutral-100">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center mr-4">
+                        📋
+                    </div>
+                    <div>
+                        <p class="text-sm text-neutral-600">Réunions Prévues</p>
+                        <p class="text-2xl font-bold text-neutral-900">{{ getUpcomingMeetings() }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Mode -->
+        <div *ngIf="viewMode === 'form'" class="bg-white rounded-2xl p-8 shadow-card border border-neutral-100 mb-8">
+            <h2 class="text-2xl font-bold text-neutral-900 mb-6">Programmer une Réunion</h2>
+            
+            <form class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Titre de la réunion</label>
+                        <input type="text" [(ngModel)]="newMeeting.title" name="title"
+                               placeholder="Daily standup, Sprint planning..."
+                               class="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Type de réunion</label>
+                        <select [(ngModel)]="newMeeting.type" name="type"
+                                class="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                            <option value="">Sélectionner un type</option>
+                            <option value="daily">Daily Meeting</option>
+                            <option value="sprint">Sprint Planning</option>
+                            <option value="retrospective">Rétrospective</option>
+                            <option value="review">Review</option>
+                            <option value="one_on_one">One-on-One</option>
+                            <option value="team">Réunion d'équipe</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Date</label>
+                        <input type="date" [(ngModel)]="newMeeting.date" name="date"
+                               class="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Heure de début</label>
+                        <input type="time" [(ngModel)]="newMeeting.startTime" name="startTime"
+                               class="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 mb-2">Durée (minutes)</label>
+                        <select [(ngModel)]="newMeeting.duration" name="duration"
+                                class="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                            <option value="15">15 minutes</option>
+                            <option value="30">30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60">1 heure</option>
+                            <option value="90">1h30</option>
+                            <option value="120">2 heures</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 mb-2">Participants</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div *ngFor="let member of members" class="flex items-center space-x-3 p-3 border border-neutral-200 rounded-xl">
+                            <input type="checkbox" [value]="member.id" 
+                                   (change)="toggleParticipant(member.id, $event)"
+                                   class="rounded border-neutral-300 text-primary-600 focus:border-primary-300 focus:ring focus:ring-primary-200 focus:ring-opacity-50">
+                            <img [src]="member.avatar" [alt]="member.name"
+                                 class="w-8 h-8 rounded-full">
+                            <div>
+                                <p class="text-sm font-medium text-neutral-900">{{ member.name }}</p>
+                                <p class="text-xs text-neutral-600">{{ member.team }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 mb-2">Récurrence</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <select [(ngModel)]="newMeeting.recurrence" name="recurrence"
+                                    class="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                <option value="none">Aucune récurrence</option>
+                                <option value="daily">Tous les jours</option>
+                                <option value="weekly">Chaque semaine</option>
+                                <option value="biweekly">Toutes les 2 semaines</option>
+                                <option value="monthly">Chaque mois</option>
+                            </select>
+                        </div>
+                        
+                        <div *ngIf="newMeeting.recurrence !== 'none'">
+                            <input type="date" [(ngModel)]="newMeeting.endRecurrence" name="endRecurrence"
+                                   placeholder="Date de fin de récurrence"
+                                   class="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 mb-2">Description / Ordre du jour</label>
+                    <textarea [(ngModel)]="newMeeting.description" name="description" rows="4"
+                              placeholder="Points à aborder, objectifs de la réunion..."
+                              class="w-full px-4 py-3 border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"></textarea>
+                </div>
+
+                <div class="flex space-x-4 pt-4">
+                    <button (click)="saveMeeting()" type="button"
+                            class="px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl font-medium hover:from-primary-600 hover:to-primary-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        Programmer Réunion
+                    </button>
+                    <button (click)="resetForm()" type="button"
+                            class="px-6 py-3 bg-neutral-100 text-neutral-700 rounded-xl font-medium hover:bg-neutral-200 transition-colors duration-200">
+                        Réinitialiser
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Calendar Navigation -->
+        <div *ngIf="viewMode === 'calendar'" class="bg-white rounded-2xl p-6 shadow-card border border-neutral-100 mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button (click)="previousWeek()"
+                            class="p-2 rounded-xl hover:bg-neutral-100 transition-colors duration-200">
+                        <svg class="w-5 h-5 text-neutral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <h2 class="text-xl font-bold text-neutral-900">{{ getCurrentWeekText() }}</h2>
+                    <button (click)="nextWeek()"
+                            class="p-2 rounded-xl hover:bg-neutral-100 transition-colors duration-200">
+                        <svg class="w-5 h-5 text-neutral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="flex space-x-2">
+                    <button (click)="setView('week')" 
+                            [class]="'px-3 py-1 rounded-lg text-sm font-medium transition-colors duration-200 ' + (calendarView === 'week' ? 'bg-primary-500 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200')">
+                        Semaine
+                    </button>
+                    <button (click)="setView('month')" 
+                            [class]="'px-3 py-1 rounded-lg text-sm font-medium transition-colors duration-200 ' + (calendarView === 'month' ? 'bg-primary-500 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200')">
+                        Mois
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Meetings -->
+        <div *ngIf="viewMode === 'calendar'" class="bg-gradient-to-r from-primary-500 to-secondary-500 rounded-2xl p-6 text-white mb-6">
+            <h3 class="text-xl font-bold mb-4">📅 Réunions d'Aujourd'hui</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div *ngFor="let meeting of getTodayMeetings()" 
+                     class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-semibold">{{ meeting.title }}</h4>
+                        <span [class]="'px-2 py-1 rounded-lg text-xs font-medium ' + getMeetingTypeBadge(meeting.type)">
+                            {{ getMeetingTypeLabel(meeting.type) }}
+                        </span>
+                    </div>
+                    <p class="text-sm text-white/80 mb-2">{{ meeting.startTime }} - {{ getEndTime(meeting.startTime, meeting.duration) }}</p>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-white/70">{{ meeting.participants.length }} participants</span>
+                        <div class="flex -space-x-1">
+                            <img *ngFor="let participant of meeting.participants.slice(0, 3)" 
+                                 [src]="getParticipantAvatar(participant)"
+                                 class="w-6 h-6 rounded-full border border-white">
+                            <div *ngIf="meeting.participants.length > 3" 
+                                 class="w-6 h-6 bg-neutral-200 rounded-full border border-white flex items-center justify-center">
+                                <span class="text-xs font-medium text-neutral-600">+{{ meeting.participants.length - 3 }}</span>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button (click)="editMeeting(meeting.id)"
+                                    class="px-2 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-medium hover:bg-blue-200 transition-colors duration-200">
+                                ✏️ Modifier
+                            </button>
+                            <button (click)="deleteMeeting(meeting.id)"
+                                    class="px-2 py-1 bg-red-100 text-red-700 rounded-lg text-xs font-medium hover:bg-red-200 transition-colors duration-200">
+                                🗑️ Supprimer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+                           
+        <!-- Calendar Grid -->
+        <div *ngIf="viewMode === 'calendar'" class="bg-white rounded-2xl shadow-card border border-neutral-100 overflow-hidden">
+            <!-- Week View -->
+            <div *ngIf="calendarView === 'week'">
+                <div class="grid grid-cols-8 border-b border-neutral-200">
+                    <div class="p-4 bg-neutral-50 font-medium text-neutral-700 text-sm">Heure</div>
+                    <div *ngFor="let day of weekDays" class="p-4 bg-neutral-50 text-center">
+                        <div class="font-medium text-neutral-900">{{ day.name }}</div>
+                        <div class="text-sm text-neutral-600">{{ day.date }}</div>
+                    </div>
+                </div>
+                
+                <div class="max-h-96 overflow-y-auto">
+                    <div *ngFor="let hour of timeSlots" class="grid grid-cols-8 border-b border-neutral-100 min-h-16">
+                        <div class="p-3 bg-neutral-50 text-sm text-neutral-600 border-r border-neutral-200">
+                            {{ hour }}
+                        </div>
+                        <div *ngFor="let day of weekDays" class="relative p-2 border-r border-neutral-100 hover:bg-neutral-50">
+                            <div *ngFor="let meeting of getMeetingsForDayAndHour(day.date, hour)" 
+                                 [class]="'absolute inset-1 p-2 rounded-lg text-xs font-medium cursor-pointer ' + getMeetingColor(meeting.type)"
+                                 (click)="viewMeeting(meeting)">
+                                <div class="truncate">{{ meeting.title }}</div>
+                                <div class="text-xs opacity-75">{{ meeting.participants.length }} pers.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Month View -->
+            <div *ngIf="calendarView === 'month'">
+                <div class="grid grid-cols-7 border-b border-neutral-200">
+                    <div *ngFor="let day of ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" 
+                         class="p-4 bg-neutral-50 font-medium text-neutral-700 text-sm text-center">
+                        {{ day }}
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-7">
+                    <div *ngFor="let day of monthDays" 
+                         [class]="'min-h-24 p-2 border-b border-r border-neutral-100 ' + (day.isCurrentMonth ? 'bg-white' : 'bg-neutral-50')">
+                        <div [class]="'text-sm font-medium mb-1 ' + (day.isToday ? 'text-primary-600' : day.isCurrentMonth ? 'text-neutral-900' : 'text-neutral-400')">
+                            {{ day.day }}
+                        </div>
+                        <div class="space-y-1">
+                            <div *ngFor="let meeting of getMeetingsForDay(day.fullDate)" 
+                                 [class]="'px-1 py-0.5 rounded text-xs truncate cursor-pointer ' + getMeetingColor(meeting.type)"
+                                 (click)="viewMeeting(meeting)">
+                                {{ meeting.title }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meeting List -->
+        <div *ngIf="viewMode === 'calendar'" class="mt-6 bg-white rounded-2xl p-6 shadow-card border border-neutral-100">
+            <h3 class="text-lg font-bold text-neutral-900 mb-4">Prochaines Réunions</h3>
+            <div class="space-y-4">
+                <div *ngFor="let meeting of getUpcomingMeetingsList()" 
+                     class="flex items-center justify-between p-4 border border-neutral-200 rounded-xl hover:bg-neutral-50 transition-colors duration-200">
+                    <div class="flex items-center space-x-4">
+                        <div [class]="'w-3 h-3 rounded-full ' + getMeetingDotColor(meeting.type)"></div>
+                        <div>
+                            <h4 class="font-semibold text-neutral-900">{{ meeting.title }}</h4>
+                            <p class="text-sm text-neutral-600">{{ formatDateTime(meeting.date, meeting.startTime) }} - {{ meeting.duration }}min</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-3">
+                        <div class="flex -space-x-1">
+                            <img *ngFor="let participant of meeting.participants.slice(0, 3)" 
+                                 [src]="getParticipantAvatar(participant)"
+                                 class="w-6 h-6 rounded-full border border-white/50">
+                                 <div *ngIf="meeting.participants.length > 3" 
+                                      class="w-6 h-6 bg-white/20 rounded-full border border-white/50 flex items-center justify-center">
+                                     <span class="text-xs font-medium">+{{ meeting.participants.length - 3 }}</span>
+                                 </div>
+                             </div>
+                         </div>
+                     </div>
+                 </div>
+             </div>
+             
